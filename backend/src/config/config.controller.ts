@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   mediaModeLabel,
-  normalizeDmMediaserverBase,
+  normalizeMediaserverBase,
   parseMediaMode,
 } from './media-mode';
 
@@ -13,13 +13,13 @@ export class AppConfigController {
   @Get()
   getPublicConfig() {
     const mediaMode = parseMediaMode(this.config.get<string>('MEDIA_MODE'));
-    const apiBase = normalizeDmMediaserverBase(
-      this.config.get<string>('DM_MEDIASERVER_API_BASE') ??
+    const apiBase = normalizeMediaserverBase(
+      this.config.get<string>('MEDIASERVER_API_BASE') ??
         this.config.get<string>('GO2RTC_API_BASE'),
       'http://127.0.0.1:1984',
     );
-    const dmMediaserverPublicBase = normalizeDmMediaserverBase(
-      this.config.get<string>('DM_MEDIASERVER_PUBLIC_BASE') ??
+    const mediaserverPublicBase = normalizeMediaserverBase(
+      this.config.get<string>('MEDIASERVER_PUBLIC_BASE') ??
         this.config.get<string>('GO2RTC_PUBLIC_BASE'),
       apiBase,
     );
@@ -27,9 +27,9 @@ export class AppConfigController {
     return {
       mediaMode,
       mediaModeLabel: mediaModeLabel(mediaMode),
-      dmMediaserverPublicBase,
-      /** @deprecated use dmMediaserverPublicBase */
-      go2rtcPublicBase: dmMediaserverPublicBase,
+      mediaserverPublicBase,
+      /** @deprecated use mediaserverPublicBase */
+      go2rtcPublicBase: mediaserverPublicBase,
       signalingPath: '/signaling',
     };
   }

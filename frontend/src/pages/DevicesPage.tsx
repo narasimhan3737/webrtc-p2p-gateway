@@ -4,7 +4,7 @@ import {
   createNvr,
   deleteCamera,
   deleteNvr,
-  dmMediaserverHealth,
+  mediaserverHealth,
   listCameras,
   listNvrs,
 } from '../api';
@@ -43,7 +43,7 @@ export function DevicesPage() {
 
   useEffect(() => {
     if (!token) return;
-    void dmMediaserverHealth(token)
+    void mediaserverHealth(token)
       .then((h) =>
         setHealth(h.ok ? `ok (${h.base})` : `down (${h.detail ?? h.base})`),
       )
@@ -93,7 +93,7 @@ export function DevicesPage() {
         <div>
           <h1>Devices</h1>
           <p className="muted">
-            Mode: {mediaModeLabel(mediaMode)} · DM Mediaserver: {health}
+            Mode: {mediaModeLabel(mediaMode)} · Mediaserver: {health}
           </p>
         </div>
       </header>
@@ -138,9 +138,9 @@ export function DevicesPage() {
       </section>
 
       <section className="panel">
-        <h2>Cameras (DM Mediaserver)</h2>
+        <h2>Cameras (Mediaserver)</h2>
         <p className="muted hint">
-          Import an existing DM Mediaserver stream key, or provide an RTSP URL to
+          Import an existing Mediaserver stream key, or provide an RTSP URL to
           register.
         </p>
         <form className="stack" onSubmit={onCreateCamera}>

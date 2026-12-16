@@ -4,7 +4,7 @@ Local organization-scoped streaming POC with two switchable media paths:
 
 | `MEDIA_MODE` | Path |
 |--------------|------|
-| `` (default) | Nest registers/imports cameras; browser plays via ** Mediaserver** WebRTC (`/api/ws`) |
+| `mediaserver` (default) | Nest registers/imports cameras; browser plays via **Mediaserver** WebRTC (`/api/ws`) |
 | `p2p` | Socket.IO signaling + webcam NVR simulator + Coturn/TURN |
 
 Flip mode by changing backend env and restarting Nest. The SPA reads `GET /config` at runtime (no rebuild required).
@@ -23,31 +23,31 @@ Flip mode by changing backend env and restarting Nest. The SPA reads `GET /confi
 | Coturn (P2P TURN) | Docker `:3478` |
 | NestJS API + Socket.IO signaling | `backend/` `:3001` |
 | React + Vite SPA | `frontend/` `:3000` |
-|  Mediaserver (external) | e.g. -Mediaserver `:1984` |
+| Mediaserver (external) | `:1984` |
 
-## Quick start —  Mediaserver mode
+## Quick start — Mediaserver mode
 
 ### 1. Infrastructure
 
 ```bash
-cd webrtc_poc
+cd webrtc-p2p-gateway
 cp .env.example .env
 docker compose up -d postgres
-# Redis optional in  mode (still fine to start)
+# Redis optional in mediaserver mode (still fine to start)
 docker compose up -d redis
 ```
 
-### 2.  Mediaserver
+### 2. Mediaserver
 
-Start your  Mediaserver instance (Mediaserver or any install) so `http://127.0.0.1:1984` responds.
+Start your mediaserver instance so `http://127.0.0.1:1984` responds.
 
-Seeded cameras use `NVR2_CAM_1_LOW` … `NVR2_CAM_4_LOW` — those keys must exist in  Mediaserver (yaml or prior register).
+Seeded cameras use `NVR2_CAM_1_LOW` … `NVR2_CAM_4_LOW` — those keys must exist in Mediaserver (yaml or prior register).
 
 ### 3. Backend
 
 ```bash
 cd backend
-# MEDIA_MODE= and _MEDIASERVER_* are in backend/.env / .env.example
+# MEDIA_MODE= and MEDIASERVER_* are in backend/.env / .env.example
 npm install
 npm run start:dev
 ```
@@ -81,8 +81,8 @@ Flow summary: both peers join room `{orgId}:{nvrId}` over Socket.IO `/signaling`
 
 | Org | User | Password | Seeded NVR / cameras |
 |-----|------|----------|----------------------|
-| Acme Security | `alice@acme.local` (ain), `bob@acme.local` | `poc` | Front Gate + CAM 1–4 (`NVR2_CAM_*_LOW`) |
-| Beta Monitoring | `carol@beta.local` (ain) | `poc` | Lobby Cam (no seeded cameras) |
+| Acme Security | `alice@acme.local` (admin), `bob@acme.local` | `poc` | Front Gate + CAM 1–4 (`NVR2_CAM_*_LOW`) |
+| Beta Monitoring | `carol@beta.local` (admin) | `poc` | Lobby Cam (no seeded cameras) |
 
 ## Config
 
@@ -90,13 +90,13 @@ Flow summary: both peers join room `{orgId}:{nvrId}` over Socket.IO `/signaling`
 
 | Var | Purpose |
 |-----|---------|
-| `MEDIA_MODE` | `` ( Mediaserver) \| `p2p` |
-| `_MEDIASERVER_API_BASE` | Nest →  Mediaserver HTTP (default `http://127.0.0.1:1984`) |
-| `_MEDIASERVER_PUBLIC_BASE` | Browser-facing base for WS URLs |
+| `MEDIA_MODE` | `mediaserver` \| `p2p` |
+| `MEDIASERVER_API_BASE` | Nest → mediaserver HTTP (default `http://127.0.0.1:1984`) |
+| `MEDIASERVER_PUBLIC_BASE` | Browser-facing base for WS URLs |
 | `REDIS_URL` | P2P signaling fanout |
 | `JWT_SECRET`, `CORS_ORIGIN`, `DATABASE_*` | Auth / DB |
 
-`GET /config` returns `{ mediaMode, mediaModeLabel, MediaserverPublicBase, signalingPath }`.
+`GET /config` returns `{ mediaMode, mediaModeLabel, mediaserverPublicBase, signalingPath }`.
 
 ### Frontend
 
@@ -104,7 +104,7 @@ Flow summary: both peers join room `{orgId}:{nvrId}` over Socket.IO `/signaling`
 |-----|---------|
 | `VITE_API_URL` | Nest REST |
 | `VITE_SIGNALING_URL` | Socket.IO host (P2P) |
-| `VITE__MEDIASERVER_BASE` | Fallback  Mediaserver base |
+| `VITE_MEDIASERVER_BASE` | Fallback mediaserver base |
 | `VITE_TURN_*` | ICE for P2P |
 
 ## API sketch
@@ -114,20 +114,20 @@ Flow summary: both peers join room `{orgId}:{nvrId}` over Socket.IO `/signaling`
 - `GET|POST /nvrs`, `GET|DELETE /nvrs/:id`
 - `GET /cameras`, `GET|POST /nvrs/:id/cameras`, `DELETE /cameras/:id`
 - `GET /cameras/:id/stream-info`
-- `GET /-mediaserver/health`, `GET /-mediaserver/streams`
+- `GET /mediaserver/health`, `GET /mediaserver/streams`
 - Socket.IO path `/signaling` (P2P) — `join`, `welcome`, `peer-joined`, `peer-left`, `description`, `ice`
 
 ## UI
 
-Concept Pro–style dark shell: sidebar devices, live multi-tile grid + WebRTC player in ** Mediaserver** mode; dashboard + Simulator/Watch in **p2p** mode. Devices page manages NVRs/cameras (stream key import or RTSP register).
+Dark shell UI: sidebar devices, live multi-tile grid + WebRTC player in **mediaserver** mode; dashboard + Simulator/Watch in **p2p** mode. Devices page manages NVRs/cameras (stream key import or RTSP register).
 
 ## Project layout
 
 ```
-webrtc_poc/
+webrtc-p2p-gateway/
   docker-compose.yml
   .env.example
-  REAE.md
+  README.md
   docs/
     architecture.md       # System architecture & dual-mode design
     p2p-connection.md     # P2P handshake & multi-device guide

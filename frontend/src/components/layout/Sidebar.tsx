@@ -18,7 +18,7 @@ export function Sidebar() {
     try {
       const [nvrList, camList] = await Promise.all([
         listNvrs(token),
-        mediaMode === 'dm' ? listCameras(token) : Promise.resolve([]),
+        mediaMode === 'mediaserver' ? listCameras(token) : Promise.resolve([]),
       ]);
       setNvrs(nvrList);
       setCameras(camList);
@@ -52,9 +52,9 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <p className="brand">Concept Pro</p>
+        <p className="brand">WebRTC Gateway</p>
         <p className="muted sidebar-org">{user?.organization.name}</p>
-        <p className="mode-chip">{mediaMode === 'dm' ? 'DM Mediaserver' : 'P2P'}</p>
+        <p className="mode-chip">{mediaMode === 'mediaserver' ? 'Mediaserver' : 'P2P'}</p>
       </div>
 
       <nav className="sidebar-nav">
@@ -70,7 +70,7 @@ export function Sidebar() {
       <div className="sidebar-section">
         <div className="section-head">
           <h2>Devices</h2>
-          {mediaMode === 'dm' && selectedCameras.length > 0 ? (
+          {mediaMode === 'mediaserver' && selectedCameras.length > 0 ? (
             <button type="button" className="secondary tiny" onClick={clearSelection}>
               Clear
             </button>
@@ -86,7 +86,7 @@ export function Sidebar() {
                 <strong>{nvr.name}</strong>
                 <span className={`status ${nvr.status}`}>{nvr.status}</span>
               </div>
-              {mediaMode === 'dm' ? (
+              {mediaMode === 'mediaserver' ? (
                 <ul className="device-cams">
                   {(camerasByNvr.get(nvr.id) ?? []).map((cam) => (
                     <li key={cam.id}>

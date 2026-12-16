@@ -1,13 +1,13 @@
-export type MediaMode = 'p2p' | 'dm';
+export type MediaMode = 'p2p' | 'mediaserver';
 
-/** Accept legacy `go2rtc` as an alias for DM Mediaserver mode. */
+/** Accept legacy `dm` / `go2rtc` as aliases for mediaserver mode. */
 export function parseMediaMode(raw: string | undefined): MediaMode {
-  const v = (raw ?? 'dm').trim().toLowerCase();
+  const v = (raw ?? 'mediaserver').trim().toLowerCase();
   if (v === 'p2p') return 'p2p';
-  return 'dm';
+  return 'mediaserver';
 }
 
-export function normalizeDmMediaserverBase(
+export function normalizeMediaserverBase(
   raw: string | undefined,
   fallback: string,
 ): string {
@@ -16,5 +16,5 @@ export function normalizeDmMediaserverBase(
 }
 
 export function mediaModeLabel(mode: MediaMode): string {
-  return mode === 'p2p' ? 'P2P' : 'DM Mediaserver';
+  return mode === 'p2p' ? 'P2P' : 'Mediaserver';
 }

@@ -17,28 +17,28 @@ const NVR2_CAMERAS: Array<{
     name: 'CAM 1',
     streamKey: 'NVR2_CAM_1_LOW',
     rtspUrl:
-      'rtsp://ADMIN:Concept%23123@192.168.1.122:554/live/2/1#transport=tcp',
+      'rtsp://ADMIN:changeme@192.168.1.122:554/live/2/1#transport=tcp',
     variant: 'sub',
   },
   {
     name: 'CAM 2',
     streamKey: 'NVR2_CAM_2_LOW',
     rtspUrl:
-      'rtsp://ADMIN:Concept%23123@192.168.1.122:554/live/2/2#transport=tcp',
+      'rtsp://ADMIN:changeme@192.168.1.122:554/live/2/2#transport=tcp',
     variant: 'sub',
   },
   {
     name: 'CAM 3',
     streamKey: 'NVR2_CAM_3_LOW',
     rtspUrl:
-      'rtsp://ADMIN:Concept%23123@192.168.1.122:554/live/2/3#transport=tcp',
+      'rtsp://ADMIN:changeme@192.168.1.122:554/live/2/3#transport=tcp',
     variant: 'sub',
   },
   {
     name: 'CAM 4',
     streamKey: 'NVR2_CAM_4_LOW',
     rtspUrl:
-      'rtsp://ADMIN:Concept%23123@192.168.1.122:554/live/2/4#transport=tcp',
+      'rtsp://ADMIN:changeme@192.168.1.122:554/live/2/4#transport=tcp',
     variant: 'sub',
   },
 ];

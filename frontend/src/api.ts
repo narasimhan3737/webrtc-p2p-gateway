@@ -130,9 +130,9 @@ export function getCameraStreamInfo(token: string, id: string) {
   return request<StreamInfo>(`/cameras/${id}/stream-info`, {}, token);
 }
 
-export function dmMediaserverHealth(token: string) {
+export function mediaserverHealth(token: string) {
   return request<{ ok: boolean; base: string; detail?: string }>(
-    '/dm-mediaserver/health',
+    '/mediaserver/health',
     {},
     token,
   );

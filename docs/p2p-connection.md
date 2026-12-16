@@ -2,9 +2,9 @@
 
 This document explains how two devices establish a peer-to-peer WebRTC session in `MEDIA_MODE=p2p`: signaling, negotiation, ICE/TURN, and multi-machine setup.
 
-For the full dual-mode system design (DM vs P2P, modules, data model), see **[architecture.md](./architecture.md)**.
+For the full dual-mode system design (mediaserver vs P2P, modules, data model), see **[architecture.md](./architecture.md)**.
 
-> Cameras / `streamKey` / DM Mediaserver belong to **`dm` mode**. P2P rooms are keyed by **NVR**, not by camera.
+> Cameras / `streamKey` / Mediaserver belong to **`mediaserver` mode**. P2P rooms are keyed by **NVR**, not by camera.
 
 ## Architecture at a glance
 
@@ -146,7 +146,7 @@ For **different machines**, Coturn must advertise a reachable address via `TURN_
 
 ### Same LAN (recommended for the POC)
 
-1. On the host, set in `webrtc_poc/.env`:
+1. On the host, set in `webrtc-p2p-gateway/.env`:
 
    ```env
    TURN_EXTERNAL_IP=<host-LAN-IP>   # e.g. 192.168.1.109
@@ -220,5 +220,5 @@ Seeded users (password `poc`): `alice@acme.local` / `bob@acme.local` (Acme), `ca
 ## Operational notes
 
 - **Room occupancy is in-memory** on the Nest process. Redis fans out messages but does not sync “already has a simulator” across multiple Nest replicas — run a single signaling instance for this POC.
-- **P2P ≠ multi-camera**: one webcam stream per NVR room. Camera entities are for DM Mediaserver mode.
+- **P2P ≠ multi-camera**: one webcam stream per NVR room. Camera entities are for mediaserver mode.
 - Restart Coturn after `TURN_EXTERNAL_IP` changes; restart Nest after `MEDIA_MODE` / CORS changes; restart Vite after `VITE_*` changes.

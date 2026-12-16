@@ -24,22 +24,22 @@ function normalizeConfig(raw: AppConfig): AppConfig {
   const mode =
     raw.mediaMode === 'p2p'
       ? 'p2p'
-      : ('dm' as const);
+      : ('mediaserver' as const);
   const base =
-    raw.dmMediaserverPublicBase ||
+    raw.mediaserverPublicBase ||
     raw.go2rtcPublicBase ||
     'http://127.0.0.1:1984';
   return {
     ...raw,
     mediaMode: mode,
-    dmMediaserverPublicBase: base,
+    mediaserverPublicBase: base,
   };
 }
 
 const DEFAULT_CONFIG: AppConfig = {
-  mediaMode: 'dm',
-  mediaModeLabel: 'DM Mediaserver',
-  dmMediaserverPublicBase: 'http://127.0.0.1:1984',
+  mediaMode: 'mediaserver',
+  mediaModeLabel: 'Mediaserver',
+  mediaserverPublicBase: 'http://127.0.0.1:1984',
   signalingPath: '/signaling',
 };
 
@@ -70,7 +70,7 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
       config,
       loading,
       error,
-      mediaMode: config?.mediaMode ?? 'dm',
+      mediaMode: config?.mediaMode ?? 'mediaserver',
       refresh,
     }),
     [config, loading, error, refresh],

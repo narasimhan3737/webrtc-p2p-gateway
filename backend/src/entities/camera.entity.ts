@@ -33,7 +33,7 @@ export class Camera {
   @JoinColumn({ name: 'organizationId' })
   organization: Organization;
 
-  /** DM Mediaserver stream key / src query param */
+  /** Mediaserver stream key / src query param */
   @Column()
   streamKey: string;
 

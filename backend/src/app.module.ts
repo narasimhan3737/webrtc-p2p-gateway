@@ -9,7 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { NvrsModule } from './nvrs/nvrs.module';
 import { SignalingModule } from './signaling/signaling.module';
 import { SeedModule } from './seed/seed.module';
-import { DmMediaserverModule } from './dm-mediaserver/dm-mediaserver.module';
+import { MediaserverModule } from './mediaserver/mediaserver.module';
 import { CamerasModule } from './cameras/cameras.module';
 import { HealthController } from './health.controller';
 import { AppConfigController } from './config/config.controller';
@@ -26,7 +26,7 @@ import { AppConfigController } from './config/config.controller';
         port: Number(config.get<string>('DATABASE_PORT', '5432')),
         username: config.get<string>('DATABASE_USER', 'admin'),
         password: config.get<string>('DATABASE_PASSWORD', 'secretpassword'),
-        database: config.get<string>('DATABASE_NAME', 'concept_pro'),
+        database: config.get<string>('DATABASE_NAME', 'webrtc_gateway'),
         entities: [Organization, User, NvrDevice, Camera],
         synchronize: true,
       }),
@@ -34,7 +34,7 @@ import { AppConfigController } from './config/config.controller';
     AuthModule,
     NvrsModule,
     SignalingModule,
-    DmMediaserverModule,
+    MediaserverModule,
     CamerasModule,
     SeedModule,
   ],

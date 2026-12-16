@@ -1,30 +1,30 @@
 import {
-  DM_MEDIASERVER_PC_CONFIG,
-  dmMediaserverHttpBase,
-  dmMediaserverWsUrl,
-  sanitizeSdpForDmMediaserver,
-  type DmMediaserverMessage,
-} from './dmMediaserver';
+  MEDIASERVER_PC_CONFIG,
+  mediaserverHttpBase,
+  mediaserverWsUrl,
+  sanitizeSdpForMediaserver,
+  type MediaserverMessage,
+} from './mediaserver';
 
 const WS_OPEN_TIMEOUT_MS = 10_000;
 const WEBRTC_CONNECT_TIMEOUT_MS = 25_000;
 
-export type DmMediaserverSessionStatus =
+export type MediaserverSessionStatus =
   | 'idle'
   | 'connecting'
   | 'connected'
   | 'error';
 
-export type RunDmMediaserverSessionParams = {
+export type RunMediaserverSessionParams = {
   src: string;
   httpBase?: string;
   wsUrl?: string;
   video: HTMLVideoElement;
   isStale: () => boolean;
-  onStatus?: (status: DmMediaserverSessionStatus, detail?: string) => void;
+  onStatus?: (status: MediaserverSessionStatus, detail?: string) => void;
 };
 
-export type DmMediaserverSessionHandle = {
+export type MediaserverSessionHandle = {
   close: () => void;
 };
 
@@ -57,10 +57,10 @@ function closeWs(ws: WebSocket | null) {
   }
 }
 
-/** Slim DM Mediaserver WebRTC session (VideoRTC /api/ws protocol). */
-export function startDmMediaserverSession(
-  params: RunDmMediaserverSessionParams,
-): DmMediaserverSessionHandle {
+/** Slim mediaserver WebRTC session (VideoRTC /api/ws protocol). */
+export function startMediaserverSession(
+  params: RunMediaserverSessionParams,
+): MediaserverSessionHandle {
   let closed = false;
   let pc: RTCPeerConnection | null = null;
   let ws: WebSocket | null = null;
@@ -86,9 +86,9 @@ export function startDmMediaserverSession(
 
   void (async () => {
     onStatus?.('connecting');
-    const base = dmMediaserverHttpBase(params.httpBase);
+    const base = mediaserverHttpBase(params.httpBase);
     const url =
-      params.wsUrl?.trim() || dmMediaserverWsUrl(base, params.src);
+      params.wsUrl?.trim() || mediaserverWsUrl(base, params.src);
 
     try {
       ws = new WebSocket(url);
@@ -114,7 +114,7 @@ export function startDmMediaserverSession(
         return;
       }
 
-      pc = new RTCPeerConnection(DM_MEDIASERVER_PC_CONFIG);
+      pc = new RTCPeerConnection(MEDIASERVER_PC_CONFIG);
       pc.addTransceiver('video', { direction: 'recvonly' });
       pc.addTransceiver('audio', { direction: 'recvonly' });
 
@@ -169,14 +169,14 @@ export function startDmMediaserverSession(
 
       ws.onmessage = (ev) => {
         if (closed || isStale() || typeof ev.data !== 'string' || !pc) return;
-        let msg: DmMediaserverMessage;
+        let msg: MediaserverMessage;
         try {
-          msg = JSON.parse(ev.data) as DmMediaserverMessage;
+          msg = JSON.parse(ev.data) as MediaserverMessage;
         } catch {
           return;
         }
         if (msg.type === 'error') {
-          onStatus?.('error', msg.value ?? 'DM Mediaserver error');
+          onStatus?.('error', msg.value ?? 'Mediaserver error');
           resolveConn?.(false);
           return;
         }
@@ -226,7 +226,7 @@ export function startDmMediaserverSession(
       await pc.setLocalDescription(offer);
       sendJson({
         type: 'webrtc/offer',
-        value: sanitizeSdpForDmMediaserver(offer.sdp),
+        value: sanitizeSdpForMediaserver(offer.sdp),
       });
 
       timer = setTimeout(() => resolveConn?.(false), WEBRTC_CONNECT_TIMEOUT_MS);

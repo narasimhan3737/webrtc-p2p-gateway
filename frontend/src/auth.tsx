@@ -25,8 +25,8 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-const TOKEN_KEY = 'webrtc_poc_token';
-const USER_KEY = 'webrtc_poc_user';
+const TOKEN_KEY = 'webrtc_gateway_token';
+const USER_KEY = 'webrtc_gateway_user';
 
 function loadStored(): { token: string | null; user: AuthUser | null } {
   try {

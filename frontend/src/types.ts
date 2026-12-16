@@ -1,4 +1,4 @@
-export type MediaMode = 'p2p' | 'dm';
+export type MediaMode = 'p2p' | 'mediaserver';
 
 export interface Organization {
   id: string;
@@ -37,8 +37,8 @@ export interface Camera {
 export interface AppConfig {
   mediaMode: MediaMode;
   mediaModeLabel?: string;
-  dmMediaserverPublicBase: string;
-  /** @deprecated use dmMediaserverPublicBase */
+  mediaserverPublicBase: string;
+  /** @deprecated use mediaserverPublicBase */
   go2rtcPublicBase?: string;
   signalingPath: string;
 }
@@ -55,5 +55,5 @@ export interface StreamInfo {
 export type IcePolicy = 'all' | 'relay';
 
 export function mediaModeLabel(mode: MediaMode): string {
-  return mode === 'p2p' ? 'P2P' : 'DM Mediaserver';
+  return mode === 'p2p' ? 'P2P' : 'Mediaserver';
 }

@@ -47,12 +47,12 @@ export function LoginPage() {
     <div className="login-page">
       <div className="login-card">
         <header className="hero-block">
-          <p className="brand">Concept Pro Connect</p>
+          <p className="brand">WebRTC Gateway</p>
           <h1>Sign in</h1>
           <p className="muted">
             Dual-mode POC · current media path:{' '}
             <span className="mode-chip">
-              {mediaMode === 'dm' ? 'DM Mediaserver' : 'P2P'}
+              {mediaMode === 'mediaserver' ? 'Mediaserver' : 'P2P'}
             </span>
           </p>
         </header>

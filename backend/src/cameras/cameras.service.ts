@@ -8,7 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Camera } from '../entities/camera.entity';
 import { NvrsService } from '../nvrs/nvrs.service';
-import { DmMediaserverService } from '../dm-mediaserver/dm-mediaserver.service';
+import { MediaserverService } from '../mediaserver/mediaserver.service';
 import { AuthUser } from '../auth/auth.types';
 import { CreateCameraDto } from './dto/create-camera.dto';
 
@@ -18,7 +18,7 @@ export class CamerasService {
     @InjectRepository(Camera)
     private readonly cameras: Repository<Camera>,
     private readonly nvrs: NvrsService,
-    private readonly dmMediaserver: DmMediaserverService,
+    private readonly mediaserver: MediaserverService,
   ) {}
 
   listForOrg(organizationId: string) {
@@ -63,18 +63,18 @@ export class CamerasService {
     }
 
     if (!streamKey && rtspUrl) {
-      streamKey = this.dmMediaserver.sanitizeStreamKey(
+      streamKey = this.mediaserver.sanitizeStreamKey(
         `${nvr.name}_${dto.name}`.replace(/\s+/g, '_'),
       );
     } else {
-      streamKey = this.dmMediaserver.sanitizeStreamKey(streamKey);
+      streamKey = this.mediaserver.sanitizeStreamKey(streamKey);
     }
 
     if (rtspUrl) {
-      const ok = await this.dmMediaserver.registerStream(streamKey, rtspUrl);
+      const ok = await this.mediaserver.registerStream(streamKey, rtspUrl);
       if (!ok) {
         throw new BadRequestException(
-          'Failed to register stream on DM Mediaserver — is DM_MEDIASERVER_API_BASE reachable?',
+          'Failed to register stream on mediaserver — is MEDIASERVER_API_BASE reachable?',
         );
       }
     }
@@ -100,7 +100,7 @@ export class CamerasService {
       throw new ForbiddenException('Only admins can delete cameras');
     }
     if (camera.rtspUrl) {
-      await this.dmMediaserver.unregisterStream(camera.streamKey);
+      await this.mediaserver.unregisterStream(camera.streamKey);
     }
     await this.cameras.remove(camera);
     return { ok: true };
@@ -108,14 +108,14 @@ export class CamerasService {
 
   async streamInfo(id: string, organizationId: string) {
     const camera = await this.getForOrg(id, organizationId);
-    const httpBase = this.dmMediaserver.publicBase();
+    const httpBase = this.mediaserver.publicBase();
     return {
       cameraId: camera.id,
       name: camera.name,
       streamKey: camera.streamKey,
       variant: camera.variant,
       httpBase,
-      wsUrl: this.dmMediaserver.buildWsUrl(camera.streamKey),
+      wsUrl: this.mediaserver.buildWsUrl(camera.streamKey),
     };
   }
 }

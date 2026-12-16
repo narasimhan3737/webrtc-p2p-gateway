@@ -1,25 +1,45 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { normalizeDmMediaserverBase } from '../config/media-mode';
+import { normalizeMediaserverBase } from '../config/media-mode';
+
+function mediaserverEnv(
+  config: ConfigService,
+  primary: string,
+  ...legacy: string[]
+): string | undefined {
+  const hit = config.get<string>(primary);
+  if (hit) return hit;
+  for (const key of legacy) {
+    const v = config.get<string>(key);
+    if (v) return v;
+  }
+  return undefined;
+}
 
 @Injectable()
-export class DmMediaserverService {
-  private readonly logger = new Logger(DmMediaserverService.name);
+export class MediaserverService {
+  private readonly logger = new Logger(MediaserverService.name);
 
   constructor(private readonly config: ConfigService) {}
 
   apiBase(): string {
-    return normalizeDmMediaserverBase(
-      this.config.get<string>('DM_MEDIASERVER_API_BASE') ??
-        this.config.get<string>('GO2RTC_API_BASE'),
+    return normalizeMediaserverBase(
+      mediaserverEnv(
+        this.config,
+        'MEDIASERVER_API_BASE',
+        'GO2RTC_API_BASE',
+      ),
       'http://127.0.0.1:1984',
     );
   }
 
   publicBase(): string {
-    return normalizeDmMediaserverBase(
-      this.config.get<string>('DM_MEDIASERVER_PUBLIC_BASE') ??
-        this.config.get<string>('GO2RTC_PUBLIC_BASE'),
+    return normalizeMediaserverBase(
+      mediaserverEnv(
+        this.config,
+        'MEDIASERVER_PUBLIC_BASE',
+        'GO2RTC_PUBLIC_BASE',
+      ),
       this.apiBase(),
     );
   }
@@ -57,9 +77,7 @@ export class DmMediaserverService {
     const res = await fetch(`${this.apiBase()}/api/streams`);
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      throw new Error(
-        `DM Mediaserver list failed: HTTP ${res.status} ${text}`,
-      );
+      throw new Error(`Mediaserver list failed: HTTP ${res.status} ${text}`);
     }
     return res.json();
   }
@@ -72,7 +90,7 @@ export class DmMediaserverService {
     try {
       const res = await fetch(url, { method: 'PUT' });
       if (res.ok) {
-        this.logger.log(`Registered DM Mediaserver stream '${key}'`);
+        this.logger.log(`Registered mediaserver stream '${key}'`);
         await res.text().catch(() => undefined);
         return true;
       }
@@ -83,7 +101,7 @@ export class DmMediaserverService {
       return false;
     } catch (err) {
       this.logger.error(
-        `DM Mediaserver unreachable registering '${key}': ${err instanceof Error ? err.message : err}`,
+        `Mediaserver unreachable registering '${key}': ${err instanceof Error ? err.message : err}`,
       );
       return false;
     }
@@ -97,7 +115,7 @@ export class DmMediaserverService {
       return res.ok;
     } catch (err) {
       this.logger.warn(
-        `DM Mediaserver unregister '${key}' failed: ${err instanceof Error ? err.message : err}`,
+        `Mediaserver unregister '${key}' failed: ${err instanceof Error ? err.message : err}`,
       );
       return false;
     }

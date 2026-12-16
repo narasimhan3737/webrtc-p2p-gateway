@@ -1,6 +1,6 @@
 import React from 'react';
 
-const markdownContent = `# Concept Pro Connect: Local WebRTC POC with TURN Fallback
+const markdownContent = `# WebRTC Gateway: Local WebRTC POC with TURN Fallback
 
 **Document Version:** 1.0 (Local Development)
 **Objective:** Establish a multi-machine WebRTC signaling and media pipeline on a local network, explicitly including a local TURN relay server to test symmetric NAT fallback logic before AWS deployment.
@@ -33,7 +33,7 @@ services:
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: secretpassword
-      POSTGRES_DB: concept_pro
+      POSTGRES_DB: webrtc_gateway
     ports:
       - "5432:5432"
 
@@ -166,7 +166,7 @@ export default function DocumentDownloader() {
         marginBottom: '12px',
         fontSize: '24px'
       }}>
-        Concept Pro Architecture Docs
+        WebRTC Gateway Architecture Docs
       </h2>
       <p style={{ 
         color: '#64748b', 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { dmMediaserverHealth, listNvrs } from '../api';
+import { mediaserverHealth, listNvrs } from '../api';
 import { useAuth } from '../auth';
 import { StreamLayout } from '../components/StreamLayout';
 import { useAppConfig, useSelection } from '../state/appConfig';
@@ -20,7 +20,7 @@ export function HomePage() {
   const [gridSize, setGridSize] = useState(2);
   const [autoGrid, setAutoGrid] = useState(true);
   const [nvrs, setNvrs] = useState<NvrDevice[]>([]);
-  const [dmOk, setDmOk] = useState<boolean | null>(null);
+  const [mediaserverOk, setMediaserverOk] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -28,10 +28,10 @@ export function HomePage() {
   }, [token]);
 
   useEffect(() => {
-    if (!token || mediaMode !== 'dm') return;
-    void dmMediaserverHealth(token)
-      .then((h) => setDmOk(h.ok))
-      .catch(() => setDmOk(false));
+    if (!token || mediaMode !== 'mediaserver') return;
+    void mediaserverHealth(token)
+      .then((h) => setMediaserverOk(h.ok))
+      .catch(() => setMediaserverOk(false));
   }, [token, mediaMode]);
 
   useEffect(() => {
@@ -39,11 +39,11 @@ export function HomePage() {
   }, [selectedCameras.length, autoGrid]);
 
   const subtitle = useMemo(() => {
-    if (mediaMode === 'dm') {
-      return `${selectedCameras.length} camera(s) · DM Mediaserver ${config?.dmMediaserverPublicBase ?? ''}`;
+    if (mediaMode === 'mediaserver') {
+      return `${selectedCameras.length} camera(s) · Mediaserver ${config?.mediaserverPublicBase ?? ''}`;
     }
     return 'P2P mode — use Simulator to publish, Watch to view';
-  }, [mediaMode, selectedCameras.length, config?.dmMediaserverPublicBase]);
+  }, [mediaMode, selectedCameras.length, config?.mediaserverPublicBase]);
 
   if (mediaMode === 'p2p') {
     return (
@@ -93,10 +93,10 @@ export function HomePage() {
             <h1>Live view</h1>
             <p className="muted">{subtitle}</p>
           </div>
-          {dmOk === false ? (
-            <span className="error compact">DM Mediaserver unreachable</span>
-          ) : dmOk ? (
-            <span className="status online">DM Mediaserver ok</span>
+          {mediaserverOk === false ? (
+            <span className="error compact">Mediaserver unreachable</span>
+          ) : mediaserverOk ? (
+            <span className="status online">Mediaserver ok</span>
           ) : null}
         </div>
         <div className="grid-controls">

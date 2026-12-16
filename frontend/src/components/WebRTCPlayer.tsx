@@ -4,10 +4,10 @@ import { useAuth } from '../auth';
 import { useAppConfig } from '../state/appConfig';
 import type { Camera } from '../types';
 import {
-  startDmMediaserverSession,
-  type DmMediaserverSessionHandle,
-  type DmMediaserverSessionStatus,
-} from '../utils/dmMediaserverSession';
+  startMediaserverSession,
+  type MediaserverSessionHandle,
+  type MediaserverSessionStatus,
+} from '../utils/mediaserverSession';
 
 type Props = {
   camera: Camera;
@@ -18,9 +18,9 @@ export function WebRTCPlayer({ camera, connectEnabled = true }: Props) {
   const { token } = useAuth();
   const { config } = useAppConfig();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const sessionRef = useRef<DmMediaserverSessionHandle | null>(null);
+  const sessionRef = useRef<MediaserverSessionHandle | null>(null);
   const sessionIdRef = useRef(0);
-  const [status, setStatus] = useState<DmMediaserverSessionStatus>('idle');
+  const [status, setStatus] = useState<MediaserverSessionStatus>('idle');
   const [detail, setDetail] = useState<string | undefined>();
 
   useEffect(() => {
@@ -41,9 +41,9 @@ export function WebRTCPlayer({ camera, connectEnabled = true }: Props) {
         if (cancelled || sessionId !== sessionIdRef.current) return;
 
         sessionRef.current?.close();
-        sessionRef.current = startDmMediaserverSession({
+        sessionRef.current = startMediaserverSession({
           src: info.streamKey,
-          httpBase: info.httpBase || config?.dmMediaserverPublicBase,
+          httpBase: info.httpBase || config?.mediaserverPublicBase,
           wsUrl: info.wsUrl,
           video,
           isStale: () => cancelled || sessionId !== sessionIdRef.current,
@@ -66,7 +66,7 @@ export function WebRTCPlayer({ camera, connectEnabled = true }: Props) {
       sessionRef.current?.close();
       sessionRef.current = null;
     };
-  }, [camera.id, connectEnabled, token, config?.dmMediaserverPublicBase]);
+  }, [camera.id, connectEnabled, token, config?.mediaserverPublicBase]);
 
   const statusClass =
     status === 'connected'
