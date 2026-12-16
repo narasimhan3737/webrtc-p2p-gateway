@@ -1,4 +1,4 @@
-# Concept Pro Connect — Dual-mode WebRTC POC
+# Dual-mode WebRTC POC
 
 Local organization-scoped streaming POC with two switchable media paths:
 
